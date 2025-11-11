@@ -7,29 +7,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const logArea = document.getElementById('log-area');
     const messageArea = document.getElementById('message-area');
 
-    // LocalStorageからデータを読み込むキー
     const STORAGE_KEY = 'diaryLogs';
 
-    /**
-     * LocalStorageからログを取得する関数
-     */
+    //LocalStorageからログを取得する関数
     function getLogs() {
         const logsJson = localStorage.getItem(STORAGE_KEY);
         // データがなければ空の配列、あればJSONをパースして返す
         return logsJson ? JSON.parse(logsJson) : [];
     }
 
-    /**
-     * LocalStorageにログを保存する関数
-     * @param {Array} logs - 保存するログの配列
-     */
     function saveLogs(logs) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
     }
 
-    /**
-     * YYYY-MM-DD形式の今日の日付を取得する関数
-     */
+    //YYYY-MM-DD形式の今日の日付を取得する関数
     function getTodayDate() {
         const now = new Date();
         const year = now.getFullYear();
@@ -39,11 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${year}-${month}-${day}`;
     }
 
-    /**
-     * ログを画面に表示する関数 (天気表示対応)
-     */
+    //nikkiを画面に表示する関数 (天気表示対応)
     function displayLogs() {
-        // ログエリアを一旦空にする
+        // nikkiエリアを一旦空にする
         logArea.innerHTML = '';
         
         const logs = getLogs();
@@ -71,23 +60,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
             entryDiv.appendChild(dateP); // 日付を追加
             
-            // --- 天気表示処理 ---
+            //天気表示処理
             if (log.weather) { // 天気データがある場合のみ
                 const weatherP = document.createElement('p');
                 weatherP.className = 'log-weather';
                 weatherP.textContent = `[ ${log.weather} ]`;
                 entryDiv.appendChild(weatherP); // 日付の次に天気を追加
             }
-            // --- ここまで ---
             
-            entryDiv.appendChild(textP); // 一言テキストを追加
+            entryDiv.appendChild(textP);
             logArea.appendChild(entryDiv);
         });
     }
 
-    /**
-     * 今日すでに投稿したかチェックする関数
-     */
+    //今日すでに投稿したかチェックする関数
     function hasPostedToday() {
         const today = getTodayDate();
         const logs = getLogs();
@@ -95,9 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return logs.some(log => log.date === today);
     }
     
-    /**
-     * 投稿済みかどうかに応じて入力欄の状態を更新する関数
-     */
+    //投稿済みかどうかに応じて入力欄の状態を更新する関数
     function updateInputArea() {
         if (hasPostedToday()) {
             diaryInput.value = '今日は投稿済みです。';
@@ -114,9 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
-    /**
-     * 保存ボタンがクリックされたときの処理 (天気取得対応)
-     */
+    //保存ボタンがクリックされたときの処理 (天気取得対応)
     saveButton.addEventListener('click', async () => { // 'async' を追加
         
         const text = diaryInput.value.trim(); // 入力内容
@@ -134,21 +116,18 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         
-        // --- 天気の処理 ---
+        //天気の処理
         messageArea.textContent = '保存中... (位置情報を許可してください)';
         saveButton.disabled = true; // 処理中にボタンを無効化
         let weather = "天気不明"; // デフォルト値
 
-        try {
-            // 天気取得を試みる (これが非同期処理)
-            weather = await getWeatherData(); 
-            
+        try {weather = await getWeatherData();    
         } catch (error) {
             // 失敗してもログは残す
             console.error(error);
             messageArea.textContent = '天気取得に失敗しましたが、ログは保存します。';
         }
-        // --- 天気処理ここまで ---
+        //天気処理ここまで
 
         // 保存処理 (天気を追加)
         const logs = getLogs();
@@ -158,8 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
             weather: weather // 天気データをオブジェクトに追加
         };
         logs.push(newLog); // 新しいログを追加
-        saveLogs(logs); // LocalStorageに保存
-
+        saveLogs(logs);
         // 画面を更新
         messageArea.textContent = `ログを保存しました！ (天気: ${weather})`;
         displayLogs(); // ログ一覧を再描画
@@ -172,11 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     
-    // --- 天気取得のためのヘルパー関数群 ---
-
-    /**
-     * 1. ユーザーの現在地（緯度経度）を取得する
-     */
+    //天気取得のための関数
+    // 1. ユーザーの現在地（緯度経度）を取得する
     function getGeoLocation() {
         return new Promise((resolve, reject) => {
             if (!navigator.geolocation) {
@@ -197,9 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /**
-     * 2. Open-Meteo APIを叩いて天気を取得する
-     */
+    //Open-Meteo APIを叩いて天気を取得する
     async function getWeatherData() {
         try {
             // 1. 位置情報を取得 (ここでユーザーに許可ポップアップが出る)
@@ -228,9 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /**
-     * 3. WMOコードを「晴れ、雨、曇り、雪」に変換する関数 (シンプル版)
-     */
+    //3. WMOコードを「晴れ、雨、曇り、雪」に変換する関数 (シンプル版)
     function translateWeatherCode(code) {
         // 晴れ系 (0, 1)
         if (code === 0 || code === 1) {
@@ -255,9 +226,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // どれにも当てはまらない場合
         return "天気不明";
     }
-
-    // --- メインの実行処理 ---
-    
     // ページ読み込み時にログを表示
     displayLogs();
     

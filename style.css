@@ -30,8 +30,7 @@ h1, h2 {
 
 textarea#diary-input {
     width: 100%;
-    box-sizing: border-box; /* paddingを含めて幅100%にする */
-    padding: 10px;
+    box-sizing: border-box; 
     font-size: 16px;
     border: 1px solid #ddd;
     border-radius: 4px;
@@ -69,7 +68,6 @@ button#save-button:disabled {
     min-height: 1.2em; /* メッセージがなくても高さを確保 */
 }
 
-/* ログエリア */
 #log-area {
     margin-top: 20px;
 }
