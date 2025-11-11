@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // 投稿済みでない場合の初期状態（ページ読み込み時用）
             diaryInput.disabled = false;
             saveButton.disabled = false;
-            saveButton.textContent = 'ログを保存';
+            saveButton.textContent = 'save';
         }
     }
 
